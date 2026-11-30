@@ -14,6 +14,7 @@ import {
   CREDIT_CARD_BILLER_CODES,
   CREDIT_CARD_NUMBER_LENGTH,
   CREDIT_CARD_NUMBER_TEMPLATE,
+  MAX_PICKER_RECENT_BILLERS,
 } from "../../constants/biller";
 import { ACCOUNT_NO_VISIBLE_DIGITS } from "../../constants/payout";
 import { EnrolledBiller } from "../../types";
@@ -86,3 +87,36 @@ export const maskCardNumber = (cardNo: string): string => {
     `${hidden}${cardNo.slice(-ACCOUNT_NO_VISIBLE_DIGITS)}`,
   );
 };
+
+/**
+ * Billers in A-Z order of their name, as a new list.
+ *
+ * @param billers - The billers
+ * @returns The sorted copy
+ * @example sortBillersByName(billers)[0].bpSubscriberName; // "DESTINY CABLE-INTERNET"
+ */
+export const sortBillersByName = <
+  T extends Pick<EnrolledBiller, "bpSubscriberName">,
+>(
+  billers: readonly T[],
+): T[] =>
+  [...billers].sort((a, b) =>
+    a.bpSubscriberName.localeCompare(b.bpSubscriberName),
+  );
+
+/**
+ * The biller picker's two sections: the first billers of the list (the
+ * most recent) as "Recent billers", every other one A-Z.
+ *
+ * @param billers - The enrolled billers, most recent first
+ * @returns The recent billers (in the list's order) and the others (A-Z)
+ * @example splitPickerBillers(billers).recent.length; // up to 5
+ */
+export const splitPickerBillers = <
+  T extends Pick<EnrolledBiller, "bpSubscriberName">,
+>(
+  billers: readonly T[],
+): Readonly<{ recent: T[]; others: T[] }> => ({
+  recent: billers.slice(0, MAX_PICKER_RECENT_BILLERS),
+  others: sortBillersByName(billers.slice(MAX_PICKER_RECENT_BILLERS)),
+});

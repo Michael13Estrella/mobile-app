@@ -20,11 +20,17 @@ export const AVATAR_ITEM_SIZE = 50;
 export const AVATAR_ITEM_WIDTH = 72;
 const ADD_BORDER_WIDTH = 1;
 
+// The name's lines: two alone, one with a second line under it
+const LABEL_LINES = 2;
+const LABEL_LINES_WITH_DESCRIPTION = 1;
+
 // beneficiary: a raised gradient avatar; add: a flat dashed circle
 type AvatarItemVariant = "beneficiary" | "add";
 
 type BeneficiaryAvatarItemProps = Readonly<{
   label: string;
+  // A second line under the name (e.g. a biller's number)
+  description?: string;
   variant?: AvatarItemVariant;
   onPress: () => void;
   // The circle's content: initials, or an icon
@@ -39,6 +45,7 @@ type BeneficiaryAvatarItemProps = Readonly<{
  */
 export function BeneficiaryAvatarItem({
   label,
+  description,
   variant = "beneficiary",
   onPress,
   children,
@@ -69,14 +76,28 @@ export function BeneficiaryAvatarItem({
           {children}
         </BeneficiaryAvatar>
       )}
-      <AppText
-        typographyType="body3"
-        color={colors.textPrimary}
-        numberOfLines={2}
-        style={styles.label}
-      >
-        {label}
-      </AppText>
+      <View style={styles.texts}>
+        <AppText
+          typographyType="body3"
+          color={colors.textPrimary}
+          numberOfLines={
+            description ? LABEL_LINES_WITH_DESCRIPTION : LABEL_LINES
+          }
+          style={styles.label}
+        >
+          {label}
+        </AppText>
+        {!!description && (
+          <AppText
+            typographyType="body4"
+            color={colors.textSecondary}
+            numberOfLines={1}
+            style={styles.label}
+          >
+            {description}
+          </AppText>
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -86,6 +107,10 @@ const styles = StyleSheet.create({
     width: AVATAR_ITEM_WIDTH,
     alignItems: "center",
     gap: Spacing.s3,
+  },
+  // As wide as the item, so long texts end in "..."
+  texts: {
+    alignSelf: "stretch",
   },
   addAvatar: {
     width: AVATAR_ITEM_SIZE,
