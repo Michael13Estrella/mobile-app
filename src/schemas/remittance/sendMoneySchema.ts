@@ -36,6 +36,14 @@ export type SendMoneyAmountRules = Readonly<{
   formatYen: (amount: number) => string;
 }>;
 
+// Before the first render's rules are set: nothing known yet
+export const UNKNOWN_AMOUNT_RULES: SendMoneyAmountRules = {
+  minimum: null,
+  balance: null,
+  totalPaymentOf: () => null,
+  formatYen: String,
+};
+
 /**
  * The rules of the Send Money form.
  *

@@ -20,6 +20,8 @@ export const CREDIT_CARD_NUMBER_TEMPLATE = "xxxx xxxx xxxx xxxx";
 // biller doesn't have
 export const BILLER_RELATIONSHIP = "BILLS PAYMENT";
 export const BILLER_ADDRESS = "Bills Payment";
+// The purpose of every bill payment: sent as "Others" with this text
+export const BILLS_PAYMENT_PURPOSE_OTHERS = "Bills Payment";
 // Both cityProvCode and zipPosCode
 export const BILLER_AREA_CODE = "9999";
 

@@ -14,6 +14,23 @@ import { useTranslation } from "../../../hooks/useTranslation";
 import { AppHeader } from "../../common/AppHeader";
 import { AppScreen } from "../../common/AppScreen";
 import { AppButton } from "../../common/AppButton";
+import { useMemo, useRef } from "react";
+import {
+  buildSendMoneySchema,
+  SendMoneyFormInput,
+  SendMoneyFormValues,
+  UNKNOWN_AMOUNT_RULES,
+} from "../../../schemas/remittance/sendMoneySchema";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FORM_VALIDATION_MODE } from "../../../constants/form";
+import { EMPTY_PAY_BILL_FORM } from "../../../schemas/biller/payBillForm";
+import { useReferenceData } from "../../../hooks/useReferenceData";
+import { FieldsContainer } from "../../form/FieldsContainer";
+import { AppSelectWithOthers } from "../../form/AppSelectWithOthers";
+import { SOURCE_FUND_OTHERS_CODE } from "../../../constants/remittance";
+import { FieldLimits } from "../../../constants/fieldLimits";
+import { toDropdownOptions } from "../../../utils/referenceData/referenceData";
 
 /**
  * The Pay Bills form: the biller, the source of funds and the amount, then
@@ -22,7 +39,29 @@ import { AppButton } from "../../common/AppButton";
  * @example <PayBillForm />
  */
 export function PayBillForm() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+
+  // The amount rules depend on the picked biller and loaded data; the
+  // schema reads the latest ones each time it validates (step 4 sets them)
+  const amountRulesRef = useRef(UNKNOWN_AMOUNT_RULES);
+  const schema = useMemo(
+    () => buildSendMoneySchema(t, () => amountRulesRef.current),
+    [t],
+  );
+
+  const {
+    control,
+    setValue,
+    clearErrors,
+    formState: { isValid },
+  } = useForm<SendMoneyFormInput, unknown, SendMoneyFormValues>({
+    resolver: zodResolver(schema),
+    ...FORM_VALIDATION_MODE,
+    defaultValues: EMPTY_PAY_BILL_FORM,
+  });
+
+  // Reference master list (cached after the first load)
+  const { items: sourceFunds } = useReferenceData("sourceFund");
 
   return (
     <AppScreen
@@ -34,14 +73,31 @@ export function PayBillForm() {
         />
       }
       footer={
-        // TODO: enabled once the fields are in and valid
+        // TODO: submit to Review once the biller and amount are in
         <AppButton
           label={t("common.next")}
           variant="gradient"
-          disabled
+          disabled={!isValid}
           onPress={() => undefined}
         />
       }
-    ></AppScreen>
+    >
+      <FieldsContainer>
+        {/* Source of funds */}
+        <AppSelectWithOthers
+          control={control}
+          setValue={setValue}
+          clearErrors={clearErrors}
+          name="sourceFundCode"
+          othersName="sourceFundOthers"
+          othersCode={SOURCE_FUND_OTHERS_CODE}
+          label={t("sendMoneyFields.sourceFund.label")}
+          placeholder={t("sendMoneyFields.sourceFund.placeholder")}
+          othersPlaceholder={t("sendMoneyFields.sourceFundOthers.placeholder")}
+          othersMaxLength={FieldLimits.sourceFundOthers}
+          options={toDropdownOptions(sourceFunds, locale)}
+        />
+      </FieldsContainer>
+    </AppScreen>
   );
 }

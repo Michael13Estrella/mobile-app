@@ -27,6 +27,7 @@ import {
   SendMoneyFormInput,
   SendMoneyFormValues,
   SendMoneySubmission,
+  UNKNOWN_AMOUNT_RULES,
 } from "../../../schemas/remittance/sendMoneySchema";
 import { useManageBeneficiaries } from "../../../hooks/useManageBeneficiaries";
 import { useAppSelector } from "../../../store";
@@ -83,14 +84,6 @@ import { AppSelectWithOthers } from "../../form/AppSelectWithOthers";
 const NO_BENEFICIARIES: readonly BeneficiarySummary[] = [];
 const NO_RECENT_BENEFICIARIES: readonly RecentBeneficiary[] = [];
 const NO_PAYOUTS: readonly BeneficiaryPayout[] = [];
-
-// Before the first render's rules are set: nothing known yet
-const UNKNOWN_AMOUNT_RULES: SendMoneyAmountRules = {
-  minimum: null,
-  balance: null,
-  totalPaymentOf: () => null,
-  formatYen: String,
-};
 
 // Whether a currency is one Send Money can send to (has a minimum)
 const isReceiveCurrency = (currency: string): currency is ReceiveCurrency =>
