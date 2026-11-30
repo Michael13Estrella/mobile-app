@@ -40,8 +40,10 @@ export interface EnrolledBiller {
   bpSubscriberName: string;
   bpSubscriberNo: string;
   bpDocuRefNo: string;
-  bpTelno: string;
+  bpTelNo: string;
   payoutId: number;
+  currency: string;
+  dateEnrolled: string;
 }
 
 // GET /api/remitters/{remitterGuid}/manage-billers

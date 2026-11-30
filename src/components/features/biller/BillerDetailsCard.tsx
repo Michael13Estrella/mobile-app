@@ -15,6 +15,7 @@ import {
   isCreditCardEnrolledBiller,
   maskCardNumber,
 } from "../../../utils/biller/enrolledBillers";
+import { formatDate } from "../../../utils/format/formatDate";
 import { formatInternationalPhoneNumber } from "../../../utils/format/phone";
 import { DetailRow } from "../../common/DetailRow";
 import { DetailSection } from "../../common/DetailSection";
@@ -58,12 +59,16 @@ export function BillerDetailsCard({ biller }: BillerDetailsCardProps) {
           value={biller.bpDocuRefNo}
         />
       )}
-      {!!biller.bpTelno && (
+      {!!biller.bpTelNo && (
         <DetailRow
           label={t("billerDetails.telNo")}
-          value={formatInternationalPhoneNumber(biller.bpTelno)}
+          value={formatInternationalPhoneNumber(biller.bpTelNo)}
         />
       )}
+      <DetailRow
+        label={t("billerDetails.dateEnrolled")}
+        value={formatDate(biller.dateEnrolled)}
+      />
     </DetailSection>
   );
 }

@@ -10,6 +10,7 @@
  ********************************************************************************************/
 
 export interface Remitter {
+  remitterId: string;
   remitterGuid: string;
   remitterStatus: number;
   submitDate: string;

@@ -51,8 +51,7 @@ export default function ProfileSettingsScreen() {
         <ProfileSummary
           initials={getRemitterInitials(profile)}
           name={getRemitterFullName(profile)}
-          // TODO: the customer ID, once the backend sends it
-          customerId={"123456"}
+          customerId={profile.remitterId}
         />
       )}
 
