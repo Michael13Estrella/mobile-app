@@ -318,6 +318,11 @@
     "sentTo": "We sent a 6-digit email OTP to",
     "errors": {
       "incorrect": "Incorrect code. Please try again.",
+      "incorrectWithAttempts": {
+        "zero": "Incorrect code. You have no attempts left.",
+        "one": "Incorrect code. You have 1 attempt left.",
+        "other": "Incorrect code. You have {{count}} attempts left."
+      },
       "expired": "This code has expired. Please send another code.",
       "locked": "Too many attempts. Please try again later.",
       "sendFailed": "We couldn't send the code. Please try again."
@@ -738,6 +743,7 @@
     "creditCardNo": "Credit card no.",
     "docRefNo": "Docs no.",
     "telNo": "Buyer's tel. no.",
+    "dateEnrolled": "Date Enrolled",
     "payBill": "Pay bill",
     "loadError": "Couldn't load this biller. Pull down to try again.",
     "delete": {
@@ -749,6 +755,9 @@
         "message": "{{biller}} has been removed from your billers."
       }
     }
+  },
+  "payBill": {
+    "headerTitle": "Pay Bills"
   },
 
   "------------------------------ PAY BILLS FIELDS ------------------------------": "",

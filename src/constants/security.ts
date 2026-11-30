@@ -33,6 +33,9 @@ export const SECURITY = {
     EMAIL_PREFIX: "EM -",
     // Current-email OTP (Send Money): by email for now, not SMS
     SEND_TO_SMS: false,
+    // The key of the attempts left in a wrong code's error metaData
+    // ("RemainingAttempts: 4")
+    REMAINING_ATTEMPTS_META_KEY: "RemainingAttempts",
   },
   STORE_KEYS: {
     DEVICE_PRIVATE: "device_private_key",

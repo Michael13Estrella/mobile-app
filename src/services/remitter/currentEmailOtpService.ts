@@ -21,7 +21,7 @@ import {
   VerifyCurrentEmailOtpResponse,
   VerifyCurrentEmailOtpResult,
 } from "../../types";
-import { firstErrorMessage } from "../../utils/api/apiErrors";
+import { errorMetaNumber, firstErrorMessage } from "../../utils/api/apiErrors";
 import { apiClient } from "../api/apiClient";
 import { remitterService } from "./remitterService";
 
@@ -111,9 +111,15 @@ export const currentEmailOtpService = {
       if (status === HTTP_STATUS.LOCKED) return { status: "locked" };
 
       const message = firstErrorMessage(errors)?.toLowerCase();
-      return message?.includes(EXPIRED_KEYWORD)
-        ? { status: "expired" }
-        : { status: "incorrect" };
+      if (message?.includes(EXPIRED_KEYWORD)) return { status: "expired" };
+
+      return {
+        status: "incorrect",
+        remainingAttempts: errorMetaNumber(
+          errors,
+          SECURITY.OTP.REMAINING_ATTEMPTS_META_KEY,
+        ),
+      };
     } catch {
       return { status: "incorrect" };
     }

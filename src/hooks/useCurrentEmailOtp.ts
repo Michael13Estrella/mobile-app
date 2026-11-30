@@ -11,7 +11,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SECURITY } from "../constants/security";
-import { TranslationKey, VerifyCurrentEmailOtpResult } from "../types";
+import {
+  Translate,
+  TranslationKey,
+  VerifyCurrentEmailOtpResult,
+} from "../types";
 import { useTranslation } from "./useTranslation";
 import { useCooldown } from "./useCooldown";
 import { currentEmailOtpService } from "../services/remitter/currentEmailOtpService";
@@ -29,6 +33,24 @@ const VERIFY_ERROR_KEYS: Readonly<
   expired: "otp.errors.expired",
   locked: "otp.errors.locked",
 };
+
+/**
+ * The message under the code boxes for a failed check: a wrong code says
+ * how many attempts are left, when the server sent it.
+ *
+ * @param result - The failed result
+ * @param t - The translate function
+ * @returns The translated message
+ */
+const getVerifyErrorMessage = (
+  result: Exclude<VerifyCurrentEmailOtpResult, { status: "success" }>,
+  t: Translate,
+): string =>
+  result.status === "incorrect" && result.remainingAttempts !== undefined
+    ? t("otp.errors.incorrectWithAttempts", {
+        count: result.remainingAttempts,
+      })
+    : t(VERIFY_ERROR_KEYS[result.status]);
 
 /**
  * The email OTP that re-checks the remitter before a sensitive action:
@@ -109,7 +131,7 @@ export function useCurrentEmailOtp() {
       setIsVerifying(false);
 
       if (result.status !== "success") {
-        setError(t(VERIFY_ERROR_KEYS[result.status]));
+        setError(getVerifyErrorMessage(result, t));
       }
       return result;
     },

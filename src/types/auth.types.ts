@@ -59,7 +59,8 @@ export interface VerifyCurrentEmailOtpResponse {
 // why, so the screen can say so (or leave after too many tries)
 export type VerifyCurrentEmailOtpResult =
   | Readonly<{ status: "success"; challenge: string }>
-  | Readonly<{ status: "incorrect" | "expired" | "locked" }>;
+  | Readonly<{ status: "incorrect"; remainingAttempts?: number }>
+  | Readonly<{ status: "expired" | "locked" }>;
 
 export interface TokenRefreshRequest {
   refreshToken: string;
