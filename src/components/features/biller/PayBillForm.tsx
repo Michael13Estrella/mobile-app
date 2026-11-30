@@ -14,7 +14,7 @@ import { useTranslation } from "../../../hooks/useTranslation";
 import { AppHeader } from "../../common/AppHeader";
 import { AppScreen } from "../../common/AppScreen";
 import { AppButton } from "../../common/AppButton";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   buildSendMoneySchema,
   SendMoneyFormInput,
@@ -31,6 +31,10 @@ import { AppSelectWithOthers } from "../../form/AppSelectWithOthers";
 import { SOURCE_FUND_OTHERS_CODE } from "../../../constants/remittance";
 import { FieldLimits } from "../../../constants/fieldLimits";
 import { toDropdownOptions } from "../../../utils/referenceData/referenceData";
+import { useCharges } from "../../../hooks/useCharges";
+import { useRemittanceAmountRules } from "../../../hooks/useRemittanceAmountRules";
+import { AppDivider } from "../../common/AppDivider";
+import { RemittanceAmountField } from "../remittance/RemittanceAmountField";
 
 /**
  * The Pay Bills form: the biller, the source of funds and the amount, then
@@ -53,6 +57,8 @@ export function PayBillForm() {
     control,
     setValue,
     clearErrors,
+    getValues,
+    trigger,
     formState: { isValid },
   } = useForm<SendMoneyFormInput, unknown, SendMoneyFormValues>({
     resolver: zodResolver(schema),
@@ -62,6 +68,18 @@ export function PayBillForm() {
 
   // Reference master list (cached after the first load)
   const { items: sourceFunds } = useReferenceData("sourceFund");
+
+  const { charges } = useCharges();
+
+  // TODO: the picked biller's currency (EnrolledBiller.currency), once the
+  // biller field is in; until then, no minimum is checked
+  const amountRules = useRemittanceAmountRules(null, charges);
+
+  // New rules (the charges loaded, a biller picked) re-check a typed amount
+  useEffect(() => {
+    amountRulesRef.current = amountRules;
+    if (getValues("amount")) void trigger("amount");
+  }, [amountRules, getValues, trigger]);
 
   return (
     <AppScreen
@@ -97,6 +115,11 @@ export function PayBillForm() {
           othersMaxLength={FieldLimits.sourceFundOthers}
           options={toDropdownOptions(sourceFunds, locale)}
         />
+
+        <AppDivider />
+
+        {/* Amount (JPY), with the available balance under it */}
+        <RemittanceAmountField control={control} />
       </FieldsContainer>
     </AppScreen>
   );
