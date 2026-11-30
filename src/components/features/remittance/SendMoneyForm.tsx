@@ -43,7 +43,6 @@ import { FormErrorSummary } from "../../form/FormErrorSummary";
 import { BeneficiarySelect } from "../beneficiary/BeneficiarySelect";
 import { useBeneficiaryDetails } from "../../../hooks/useBeneficiaryDetails";
 import { PayoutSelect } from "../beneficiary/PayoutSelect";
-import { AppSelect } from "../../form/AppSelect";
 import { toDropdownOptions } from "../../../utils/referenceData/referenceData";
 import { useReferenceData } from "../../../hooks/useReferenceData";
 import {
@@ -51,7 +50,6 @@ import {
   REMITTANCE_MINIMUMS,
   SOURCE_FUND_OTHERS_CODE,
 } from "../../../constants/remittance";
-import { AppInput } from "../../form/AppInput";
 import { FieldLimits } from "../../../constants/fieldLimits";
 import { FieldGroup } from "../../form/FieldGroup";
 import { AppDivider } from "../../common/AppDivider";
@@ -78,6 +76,7 @@ import { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { StyleSheet, View } from "react-native";
 import { Spacing } from "../../../constants/spacing";
 import { findPairRate } from "../../../utils/remittance/exchangeRate";
+import { AppSelectWithOthers } from "../../form/AppSelectWithOthers";
 
 // Stable empty lists while loading (a new [] each render would redo the
 // drawer's sorting every time)
@@ -178,24 +177,6 @@ export function SendMoneyForm({
   // Reference master lists (cached after the first load)
   const { items: sourceFunds } = useReferenceData("sourceFund");
   const { items: purposes } = useReferenceData("purpose");
-
-  const sourceFundCode = useWatch({ control, name: "sourceFundCode" });
-  const purposeCode = useWatch({ control, name: "purposeCode" });
-  const isSourceFundOthers = sourceFundCode === SOURCE_FUND_OTHERS_CODE;
-  const isPurposeOthers = purposeCode === PURPOSE_OTHERS_CODE;
-
-  // A type "Others" text only counts with "Others" picked: cleared otherwise
-  useEffect(() => {
-    if (isSourceFundOthers) return;
-    setValue("sourceFundOthers", EMPTY_SEND_MONEY_FORM.sourceFundOthers);
-    clearErrors("sourceFundOthers");
-  }, [isSourceFundOthers, setValue, clearErrors]);
-
-  useEffect(() => {
-    if (isPurposeOthers) return;
-    setValue("purposeOthers", EMPTY_SEND_MONEY_FORM.purposeOthers);
-    clearErrors("purposeOthers");
-  }, [isPurposeOthers, setValue, clearErrors]);
 
   // A preselected beneficiary that isn't saved anymore (e.g. deleted since)
   // would be a value the user can't see: start over with nothing picked
@@ -342,46 +323,34 @@ export function SendMoneyForm({
         <AppDivider />
 
         {/* Source of funds */}
-        <FieldGroup>
-          <AppSelect
-            control={control}
-            name="sourceFundCode"
-            label={t("sendMoneyFields.sourceFund.label")}
-            placeholder={t("sendMoneyFields.sourceFund.placeholder")}
-            options={toDropdownOptions(sourceFunds, locale)}
-            fitContent
-          />
-
-          {isSourceFundOthers && (
-            <AppInput
-              control={control}
-              name="sourceFundOthers"
-              placeholder={t("sendMoneyFields.sourceFundOthers.placeholder")}
-              maxLength={FieldLimits.sourceFundOthers}
-            />
-          )}
-        </FieldGroup>
+        <AppSelectWithOthers
+          control={control}
+          setValue={setValue}
+          clearErrors={clearErrors}
+          name="sourceFundCode"
+          othersName="sourceFundOthers"
+          othersCode={SOURCE_FUND_OTHERS_CODE}
+          label={t("sendMoneyFields.sourceFund.label")}
+          placeholder={t("sendMoneyFields.sourceFund.placeholder")}
+          othersPlaceholder={t("sendMoneyFields.sourceFundOthers.placeholder")}
+          othersMaxLength={FieldLimits.sourceFundOthers}
+          options={toDropdownOptions(sourceFunds, locale)}
+        />
 
         {/* Purpose */}
-        <FieldGroup>
-          <AppSelect
-            control={control}
-            name="purposeCode"
-            label={t("sendMoneyFields.purpose.label")}
-            placeholder={t("sendMoneyFields.purpose.placeholder")}
-            options={toDropdownOptions(purposes, locale)}
-            fitContent
-          />
-
-          {isPurposeOthers && (
-            <AppInput
-              control={control}
-              name="purposeOthers"
-              placeholder={t("sendMoneyFields.purposeOthers.placeholder")}
-              maxLength={FieldLimits.purposeOthers}
-            />
-          )}
-        </FieldGroup>
+        <AppSelectWithOthers
+          control={control}
+          setValue={setValue}
+          clearErrors={clearErrors}
+          name="purposeCode"
+          othersName="purposeOthers"
+          othersCode={PURPOSE_OTHERS_CODE}
+          label={t("sendMoneyFields.purpose.label")}
+          placeholder={t("sendMoneyFields.purpose.placeholder")}
+          othersPlaceholder={t("sendMoneyFields.purposeOthers.placeholder")}
+          othersMaxLength={FieldLimits.purposeOthers}
+          options={toDropdownOptions(purposes, locale)}
+        />
 
         <AppDivider />
 
