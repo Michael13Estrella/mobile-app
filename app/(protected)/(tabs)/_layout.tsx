@@ -93,10 +93,10 @@ export default function TabLayout() {
         <Tabs.Screen
           name="pay-bills"
           options={{ title: t("tabs.payBills") }}
-          // Opens Enrolled Billers as a full screen (no tab bar, with a back
-          // arrow) instead of switching to this empty tab. No enrolled
-          // billers: asks to add one first. Not loaded yet: opens the list
-          // anyway (it handles an empty list itself)
+          // Opens the Pay Bills form as a full screen (no tab bar, with a
+          // back arrow) instead of switching to this empty tab. No enrolled
+          // billers: asks to add one first. Not loaded yet: opens the form
+          // anyway
           listeners={{
             tabPress: (e) => {
               e.preventDefault();
@@ -104,7 +104,7 @@ export default function TabLayout() {
                 setIsNoBillersOpen(true);
                 return;
               }
-              router.push(ROUTES.ENROLLED_BILLERS);
+              router.push(ROUTES.PAY_BILL);
             },
           }}
         />

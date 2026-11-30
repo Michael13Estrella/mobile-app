@@ -91,7 +91,9 @@ export default function BillerDetailsScreen() {
       label={t("billerDetails.payBill")}
       variant="gradient"
       icon="receiptCheckLine"
-      onPress={() => router.push(ROUTES.PAY_BILL(biller.beneficiaryGuid))}
+      onPress={() =>
+        router.push(ROUTES.PAY_BILL_TO_BILLER(biller.beneficiaryGuid))
+      }
     />
   );
 

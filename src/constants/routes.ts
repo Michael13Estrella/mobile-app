@@ -103,8 +103,11 @@ export const ROUTES = {
     pathname: "/(protected)/(pay-bills)/biller/[beneficiaryGuid]",
     params: { beneficiaryGuid },
   }),
-  PAY_BILL: (beneficiaryGuid: string) => ({
-    pathname: "/(protected)/(pay-bills)/pay-bill/[beneficiaryGuid]",
+  // Pay Bills: the payment form, from the tab (nothing picked)
+  PAY_BILL: "/(protected)/(pay-bills)/pay-bill",
+  // From Biller Information: the same form, that biller picked
+  PAY_BILL_TO_BILLER: (beneficiaryGuid: string) => ({
+    pathname: "/(protected)/(pay-bills)/pay-bill",
     params: { beneficiaryGuid },
   }),
 
