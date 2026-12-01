@@ -27,6 +27,7 @@ import { AppSearchInput } from "../../form/AppSearchInput";
 import { BeneficiaryAvatarItem } from "./BeneficiaryAvatarItem";
 import { BeneficiaryCard } from "./BeneficiaryCard";
 import { MAX_PICKER_RECENT_BENEFICIARIES } from "../../../constants/beneficiary";
+import { SheetSectionTitle } from "../../common/SheetSectionTitle";
 
 // The sheet's side padding (AppBottomSheet's), cancelled around the list so
 // the cards' shadows aren't cut off at its edges
@@ -34,15 +35,6 @@ const SHEET_SIDE_PADDING = Spacing.s7;
 
 const byTitle = (a: BeneficiarySummary, b: BeneficiarySummary) =>
   getBeneficiaryTitle(a).localeCompare(getBeneficiaryTitle(b));
-
-function SectionTitle({ text }: Readonly<{ text: string }>) {
-  const { colors } = useAppTheme();
-  return (
-    <AppText typographyType="title1" weight="bold" color={colors.textPrimary}>
-      {text}
-    </AppText>
-  );
-}
 
 type BeneficiaryPickerSheetProps = Readonly<{
   visible: boolean;
@@ -153,7 +145,9 @@ export function BeneficiaryPickerSheet({
         {/* Most recent: avatars */}
         {showRecent && (
           <View style={styles.section}>
-            <SectionTitle text={t("sendMoney.beneficiaryPicker.mostRecent")} />
+            <SheetSectionTitle
+              text={t("sendMoney.beneficiaryPicker.mostRecent")}
+            />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -174,11 +168,13 @@ export function BeneficiaryPickerSheet({
           </View>
         )}
 
-        {/* Other beneficiaries, or the search matches: cards */}
+        {/* Other billers, or the search matches: cards */}
         {cards.length > 0 && (
           <View style={styles.section}>
             {!isSearching && (
-              <SectionTitle text={t("sendMoney.beneficiaryPicker.others")} />
+              <SheetSectionTitle
+                text={t("sendMoney.beneficiaryPicker.others")}
+              />
             )}
             {cards.map((beneficiary) => (
               <BeneficiaryCard

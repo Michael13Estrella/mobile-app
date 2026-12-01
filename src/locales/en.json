@@ -757,7 +757,13 @@
     }
   },
   "payBill": {
-    "headerTitle": "Pay Bills"
+    "headerTitle": "Pay Bills",
+    "billerPicker": {
+      "title": "Select biller",
+      "recent": "Recent billers",
+      "others": "Other billers",
+      "manage": "Manage"
+    }
   },
 
   "------------------------------ PAY BILLS FIELDS ------------------------------": "",
