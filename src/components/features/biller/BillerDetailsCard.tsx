@@ -9,6 +9,7 @@
  * 3.
  ********************************************************************************************/
 
+import { INTL_LOCALE, JAPAN_TIME_ZONE } from "../../../constants/locale";
 import { useTranslation } from "../../../hooks/useTranslation";
 import { EnrolledBiller } from "../../../types";
 import {
@@ -32,7 +33,7 @@ type BillerDetailsCardProps = Readonly<{
  * @example <BillerDetailsCard biller={biller} />
  */
 export function BillerDetailsCard({ biller }: BillerDetailsCardProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const isCreditCard = isCreditCardEnrolledBiller(biller);
 
   return (
@@ -67,7 +68,11 @@ export function BillerDetailsCard({ biller }: BillerDetailsCardProps) {
       )}
       <DetailRow
         label={t("billerDetails.dateEnrolled")}
-        value={formatDate(biller.dateEnrolled)}
+        value={formatDate(
+          biller.dateEnrolled,
+          INTL_LOCALE[locale],
+          JAPAN_TIME_ZONE,
+        )}
       />
     </DetailSection>
   );

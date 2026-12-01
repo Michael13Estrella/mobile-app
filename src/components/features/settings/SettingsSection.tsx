@@ -9,7 +9,7 @@
  * 3.
  ********************************************************************************************/
 
-import React, { Children, Fragment, ReactNode } from "react";
+import { Children, Fragment, ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import { Spacing } from "../../../constants/spacing";
 import { DetailSection } from "../../common/DetailSection";

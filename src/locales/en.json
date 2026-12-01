@@ -743,7 +743,7 @@
     "creditCardNo": "Credit card no.",
     "docRefNo": "Docs no.",
     "telNo": "Buyer's tel. no.",
-    "dateEnrolled": "Date Enrolled",
+    "dateEnrolled": "Date enrolled",
     "payBill": "Pay bill",
     "loadError": "Couldn't load this biller. Pull down to try again.",
     "delete": {
