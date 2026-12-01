@@ -21,7 +21,7 @@ import {
   SendMoneyFormValues,
   UNKNOWN_AMOUNT_RULES,
 } from "../../../schemas/remittance/sendMoneySchema";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FORM_VALIDATION_MODE } from "../../../constants/form";
 import { EMPTY_PAY_BILL_FORM } from "../../../schemas/biller/payBillForm";
@@ -35,18 +35,32 @@ import { useCharges } from "../../../hooks/useCharges";
 import { useRemittanceAmountRules } from "../../../hooks/useRemittanceAmountRules";
 import { AppDivider } from "../../common/AppDivider";
 import { RemittanceAmountField } from "../remittance/RemittanceAmountField";
+import { EnrolledBiller } from "../../../types";
+import { useRecentBillers } from "../../../hooks/useRecentBillers";
+import { isReceiveCurrency } from "../../../utils/remittance/receiveCurrencies";
+import { BillerSelect } from "./BillerSelect";
+import { ROUTES } from "../../../constants/routes";
+
+// A stable empty list while loading (a new [] each render would redo the
+// drawer's sorting every time)
+const NO_BILLERS: readonly EnrolledBiller[] = [];
+
+type PayBillFormProps = Readonly<{
+  // Preselects this biller (opened from Biller Information)
+  initialBeneficiaryGuid?: string;
+}>;
 
 /**
  * The Pay Bills form: the biller, the source of funds and the amount, then
  * Next (to Review). The purpose is always bills payment, so it has none.
  *
- * @example <PayBillForm />
+ * @example <PayBillForm initialBeneficiaryGuid={beneficiaryGuid} />
  */
-export function PayBillForm() {
+export function PayBillForm({ initialBeneficiaryGuid }: PayBillFormProps) {
   const { t, locale } = useTranslation();
 
   // The amount rules depend on the picked biller and loaded data; the
-  // schema reads the latest ones each time it validates (step 4 sets them)
+  // schema reads the latest ones each time it validates
   const amountRulesRef = useRef(UNKNOWN_AMOUNT_RULES);
   const schema = useMemo(
     () => buildSendMoneySchema(t, () => amountRulesRef.current),
@@ -63,17 +77,55 @@ export function PayBillForm() {
   } = useForm<SendMoneyFormInput, unknown, SendMoneyFormValues>({
     resolver: zodResolver(schema),
     ...FORM_VALIDATION_MODE,
-    defaultValues: EMPTY_PAY_BILL_FORM,
+    defaultValues: {
+      ...EMPTY_PAY_BILL_FORM,
+      beneficiaryGuid:
+        initialBeneficiaryGuid ?? EMPTY_PAY_BILL_FORM.beneficiaryGuid,
+    },
   });
+
+  // Every enrolled biller, most recently paid first (reloaded when back from "Manage")
+  const { billers: loadedBillers } = useRecentBillers();
+  const billers = loadedBillers ?? NO_BILLERS;
+
+  const beneficiaryGuid = useWatch({ control, name: "beneficiaryGuid" });
+  const selectedBiller = billers.find(
+    (biller) => biller.beneficiaryGuid === beneficiaryGuid,
+  );
+
+  // A preselected biller that isn't enrolled anymore (e.g. deleted since)
+  // would be a value the user can't see: start over with nothing picked
+  useEffect(() => {
+    if (!loadedBillers) return;
+    const guid = getValues("beneficiaryGuid");
+    if (
+      !guid ||
+      loadedBillers.some((biller) => biller.beneficiaryGuid === guid)
+    )
+      return;
+
+    setValue("beneficiaryGuid", EMPTY_PAY_BILL_FORM.beneficiaryGuid);
+  }, [loadedBillers, getValues, setValue]);
+
+  // A biller has one payout (its bills payment): it follows the picked biller
+  const billerPayoutId =
+    selectedBiller?.payoutId ?? EMPTY_PAY_BILL_FORM.payoutId;
+  useEffect(() => {
+    if (getValues("payoutId") === billerPayoutId) return;
+    setValue("payoutId", billerPayoutId, { shouldValidate: true });
+  }, [billerPayoutId, getValues, setValue]);
 
   // Reference master list (cached after the first load)
   const { items: sourceFunds } = useReferenceData("sourceFund");
 
   const { charges } = useCharges();
 
-  // TODO: the picked biller's currency (EnrolledBiller.currency), once the
-  // biller field is in; until then, no minimum is checked
-  const amountRules = useRemittanceAmountRules(null, charges);
+  // The picked biller's currency is what it receives (it sets the minimum)
+  const billerCurrency = selectedBiller?.currency;
+  const receiveCurrency =
+    billerCurrency && isReceiveCurrency(billerCurrency) ? billerCurrency : null;
+
+  const amountRules = useRemittanceAmountRules(receiveCurrency, charges);
 
   // New rules (the charges loaded, a biller picked) re-check a typed amount
   useEffect(() => {
@@ -101,6 +153,16 @@ export function PayBillForm() {
       }
     >
       <FieldsContainer>
+        {/* Biller: the enrolled billers picker (recent, then the others) */}
+        <BillerSelect
+          control={control}
+          name="beneficiaryGuid"
+          label={t("billerFields.biller.label")}
+          placeholder={t("billerFields.biller.placeholder")}
+          billers={billers}
+          onManage={() => router.push(ROUTES.ENROLLED_BILLERS)}
+        />
+
         {/* Source of funds */}
         <AppSelectWithOthers
           control={control}
