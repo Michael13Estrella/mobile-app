@@ -35,7 +35,7 @@ type BillerSelectProps<T extends FieldValues> = Readonly<{
 
 /**
  * A dropdown field for picking an enrolled biller: shows the picked one's
- * name and number, and opens the "Select biller" drawer.
+ * name, and opens the "Select biller" drawer.
  *
  * @example <BillerSelect control={control} name="beneficiaryGuid" label={t("billerFields.biller.label")} billers={billers} onManage={openEnrolledBillers} />
  */
@@ -84,7 +84,6 @@ export function BillerSelect<T extends FieldValues>({
     <FieldShell label={label} required={required} errorMessage={errorMessage}>
       <SelectTrigger
         value={selected?.bpSubscriberName ?? ""}
-        description={selected && getEnrolledBillerNumber(selected)}
         placeholder={placeholder}
         disabled={disabled}
         fieldColors={fieldColors}

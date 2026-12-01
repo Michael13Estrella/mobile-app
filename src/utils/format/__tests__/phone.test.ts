@@ -10,6 +10,7 @@
  ********************************************************************************************/
 
 import {
+  findPhoneCountryOfNumber,
   formatInternationalPhoneNumber,
   formatPhoneNumber,
   getPhoneDigitCount,
@@ -111,5 +112,16 @@ describe("formatInternationalPhoneNumber", () => {
 
   it("shows any other number as saved", () => {
     expect(formatInternationalPhoneNumber("4400-44455")).toBe("4400-44455");
+  });
+});
+
+describe("findPhoneCountryOfNumber", () => {
+  it("finds the country by its dial code and digit count", () => {
+    expect(findPhoneCountryOfNumber("639171234567")).toBe(PHONE_COUNTRIES.PH);
+    expect(findPhoneCountryOfNumber("819012345678")).toBe(PHONE_COUNTRIES.JP);
+  });
+
+  it("finds none for a number of no known country", () => {
+    expect(findPhoneCountryOfNumber("4400-44455")).toBeUndefined();
   });
 });

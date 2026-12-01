@@ -32,7 +32,8 @@ import { useState } from "react";
 import { DropdownOption } from "../../utils/referenceData/referenceData";
 import { SelectSheet } from "./select/SelectSheet";
 
-const FLAG_SIZE = 16;
+export const PHONE_FLAG_SIZE = 16;
+export const PHONE_FLAG_SHAPE = "square";
 const CONTACT_ICON_SIZE = 16;
 const CHEVRON_SIZE = 16;
 
@@ -152,8 +153,8 @@ export function AppPhoneInput<T extends FieldValues>({
         >
           <BrandCountryFlag
             code={country.isoAlpha2}
-            size={FLAG_SIZE}
-            shape="square"
+            size={PHONE_FLAG_SIZE}
+            shape={PHONE_FLAG_SHAPE}
           />
           <Text style={[styles.dialCode, { color: fieldColors.text }]}>
             +{country.dialCode}

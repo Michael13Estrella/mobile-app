@@ -40,6 +40,7 @@ import { useRecentBillers } from "../../../hooks/useRecentBillers";
 import { isReceiveCurrency } from "../../../utils/remittance/receiveCurrencies";
 import { BillerSelect } from "./BillerSelect";
 import { ROUTES } from "../../../constants/routes";
+import { BillerReadOnlyDetails } from "./BillerReadOnlyDetails";
 
 // A stable empty list while loading (a new [] each render would redo the
 // drawer's sorting every time)
@@ -162,6 +163,11 @@ export function PayBillForm({ initialBeneficiaryGuid }: PayBillFormProps) {
           billers={billers}
           onManage={() => router.push(ROUTES.ENROLLED_BILLERS)}
         />
+
+        {/* The picked biller's saved details, read-only */}
+        {selectedBiller && <BillerReadOnlyDetails biller={selectedBiller} />}
+
+        <AppDivider />
 
         {/* Source of funds */}
         <AppSelectWithOthers

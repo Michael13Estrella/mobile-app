@@ -111,6 +111,23 @@ export const formatPhoneNumber = (
 };
 
 /**
+ * The country of a saved international number (e.g. an enrolled biller's
+ * bpTelNo), by its dial code and digit count.
+ *
+ * @param number - Country code + national digits, no "+"
+ * @returns The phone country, or undefined for a number of no known country
+ * @example findPhoneCountryOfNumber("639171234567"); // PHONE_COUNTRIES.PH
+ */
+export const findPhoneCountryOfNumber = (
+  number: string,
+): PhoneCountry | undefined =>
+  Object.values(PHONE_COUNTRIES).find(
+    (item) =>
+      number.startsWith(item.dialCode) &&
+      number.length === item.dialCode.length + getPhoneDigitCount(item),
+  );
+
+/**
  * A saved international number for display (e.g. an enrolled biller's
  * bpTelno): finds its country by the dial code and digit count. A number
  * of no known country is shown as saved.
@@ -120,11 +137,7 @@ export const formatPhoneNumber = (
  * @example formatInternationalPhoneNumber("639171234567"); // "+63 917 123 4567"
  */
 export const formatInternationalPhoneNumber = (number: string): string => {
-  const country = Object.values(PHONE_COUNTRIES).find(
-    (item) =>
-      number.startsWith(item.dialCode) &&
-      number.length === item.dialCode.length + getPhoneDigitCount(item),
-  );
+  const country = findPhoneCountryOfNumber(number);
   return country
     ? formatPhoneNumber(country, number.slice(country.dialCode.length))
     : number;
