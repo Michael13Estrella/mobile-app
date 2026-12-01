@@ -110,6 +110,9 @@ export const ROUTES = {
     pathname: "/(protected)/(pay-bills)/pay-bill",
     params: { beneficiaryGuid },
   }),
+  // From 500k JPY: the company details, between the form and Review
+  PAY_BILL_COMPANY_DETAILS: "/(protected)/(pay-bills)/pay-bill/company-details",
+  PAY_BILL_REVIEW: "/(protected)/(pay-bills)/pay-bill/review",
 
   // Settings | The More tab
   PROFILE_SETTINGS: "/(protected)/(settings)/profile-settings",

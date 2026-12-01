@@ -21,6 +21,7 @@ import dashboardReducer from "./slices/dashboardSlice";
 import addBeneficiaryReducer from "./slices/addBeneficiarySlice";
 import sendMoneyReducer from "./slices/sendMoneySlice";
 import addBillerReducer from "./slices/addBillerSlice";
+import payBillReducer from "./slices/payBillSlice";
 import { apiService } from "../services/api/apiService";
 
 export const store = configureStore({
@@ -35,6 +36,7 @@ export const store = configureStore({
     addBeneficiary: addBeneficiaryReducer,
     sendMoney: sendMoneyReducer,
     addBiller: addBillerReducer,
+    payBill: payBillReducer,
     [apiService.reducerPath]: apiService.reducer,
   },
   middleware: (getDefaultMiddleware) =>

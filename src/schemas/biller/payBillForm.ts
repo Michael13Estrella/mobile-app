@@ -11,9 +11,11 @@
 
 import { BILLS_PAYMENT_PURPOSE_OTHERS } from "../../constants/biller";
 import { PURPOSE_OTHERS_CODE } from "../../constants/remittance";
+import { EnrolledBiller, ExchangeRate } from "../../types";
 import {
   EMPTY_SEND_MONEY_FORM,
   SendMoneyFormInput,
+  SendMoneyFormValues,
 } from "../remittance/sendMoneySchema";
 
 // A new Pay Bills form. It's the Send Money form (same request, same
@@ -25,3 +27,13 @@ export const EMPTY_PAY_BILL_FORM: SendMoneyFormInput = {
   purposeCode: PURPOSE_OTHERS_CODE,
   purposeOthers: BILLS_PAYMENT_PURPOSE_OTHERS,
 };
+
+// What the Pay Bills form hands over on Next
+export type PayBillSubmission = Readonly<{
+  form: SendMoneyFormValues;
+  // The picked biller (Review shows its name and numbers)
+  biller: EnrolledBiller;
+  // The rate the form showed at Next (null for JPY -> JPY), so Review can
+  // tell when it changed
+  quotedRate: ExchangeRate | null;
+}>;
