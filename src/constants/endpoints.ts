@@ -66,6 +66,8 @@ export const ENDPOINTS = {
   // Biller
   MANAGE_BILLERS: (remitterGuid: string) =>
     `/api/remitters/${remitterGuid}/manage-billers`,
+  RECENT_BILLERS: (remitterGuid: string) =>
+    `/api/remitters/${remitterGuid}/recent-billers`,
 
   // Remittance
   SEND_MONEY: (remitterGuid: string) =>

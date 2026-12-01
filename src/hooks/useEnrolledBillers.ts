@@ -14,14 +14,22 @@ import { EnrolledBiller } from "../types";
 import { billerService } from "../services/biller/billerService";
 import { useFocusEffect } from "expo-router";
 
+// Loads the billers, or null when they couldn't be loaded
+type BillersLoader = () => Promise<EnrolledBiller[] | null>;
+
 /**
  * The remitter's enrolled billers, reloaded each time the screen is shown
  * (e.g. back from Add Biller), plus pull-to-refresh via `refresh`.
  *
+ * @param loadBillers - Where they come from (default: manage-billers); a
+ *    stable function, e.g. a billerService method
  * @returns The billers (null until loaded), the loading/error state and refresh
  * @example const { billers, isLoading, hasError, refresh } = useEnrolledBillers();
+ * @example const { billers } = useEnrolledBillers(billerService.fetchRecentBillers);
  */
-export function useEnrolledBillers() {
+export function useEnrolledBillers(
+  loadBillers: BillersLoader = billerService.fetchEnrolledBillers,
+) {
   const [billers, setBillers] = useState<EnrolledBiller[] | null>(null);
   const [hasError, setHasError] = useState(false);
   // Only the newest request may update the screen (avoids out-of-order results)
@@ -29,7 +37,7 @@ export function useEnrolledBillers() {
 
   const refresh = useCallback(async () => {
     const requestId = ++latestRequestId.current;
-    const result = await billerService.fetchEnrolledBillers();
+    const result = await loadBillers();
     if (requestId !== latestRequestId.current) return;
 
     if (!result) {
@@ -40,7 +48,7 @@ export function useEnrolledBillers() {
 
     setBillers(result);
     setHasError(false);
-  }, []);
+  }, [loadBillers]);
 
   useFocusEffect(
     useCallback(() => {

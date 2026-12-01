@@ -50,3 +50,7 @@ export interface EnrolledBiller {
 export interface ManageBillersResponse {
   billers: EnrolledBiller[];
 }
+
+// GET /api/remitters/{remitterGuid}/recent-billers: every enrolled biller
+// most recently paid first (a plain list)
+export type RecentBillersResponse = EnrolledBiller[];
