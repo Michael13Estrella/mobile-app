@@ -129,7 +129,7 @@ export const findPhoneCountryOfNumber = (
 
 /**
  * A saved international number for display (e.g. an enrolled biller's
- * bpTelno): finds its country by the dial code and digit count. A number
+ * bpTelNo): finds its country by the dial code and digit count. A number
  * of no known country is shown as saved.
  *
  * @param number - Country code + national digits, no "+"

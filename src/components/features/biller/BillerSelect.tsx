@@ -16,7 +16,6 @@ import { useFormField } from "../../../hooks/useFormField";
 import { Keyboard } from "react-native";
 import { FieldShell } from "../../form/FieldShell";
 import { SelectTrigger } from "../../form/select/SelectTrigger";
-import { getEnrolledBillerNumber } from "../../../utils/biller/enrolledBillers";
 import { BillerPickerSheet } from "./BillerPickerSheet";
 
 type BillerSelectProps<T extends FieldValues> = Readonly<{
