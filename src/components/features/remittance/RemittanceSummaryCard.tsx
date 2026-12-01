@@ -58,19 +58,22 @@ type RemittanceSummaryCardProps = Readonly<{
   receiveCurrency: string;
   // The live rates; the pair's rate is shown (none for JPY -> JPY)
   rates: readonly ExchangeRate[];
+  // The last row's label (e.g. "Beneficiary receives", "Biller receives")
+  receivesLabel: string;
 }>;
 
 /**
  * Send Money's breakdown of an amount: the rate (or, JPY -> JPY, the lifting
  * charge), the remittance charge, the total payment, and what the
- * beneficiary receives.
+ * beneficiary or biller receives.
  *
- * @example <RemittanceSummaryCard quote={quote} receiveCurrency="PHP" rates={rates} />
+ * @example <RemittanceSummaryCard quote={quote} receiveCurrency="PHP" rates={rates} receivesLabel={t("sendMoney.summary.beneficiaryReceives")} />
  */
 export function RemittanceSummaryCard({
   quote,
   receiveCurrency,
   rates,
+  receivesLabel,
 }: RemittanceSummaryCardProps) {
   const { colors } = useAppTheme();
   const { t, locale } = useTranslation();
@@ -114,8 +117,8 @@ export function RemittanceSummaryCard({
 
       <AppDivider marginVertical={false} />
 
-      {/* Beneficiary receives: flag, currency, then the amount in bold */}
-      <SummaryRow label={t("sendMoney.summary.beneficiaryReceives")}>
+      {/* What's received: flag, currency, then the amount in bold */}
+      <SummaryRow label={receivesLabel}>
         <View style={styles.received}>
           <BrandCountryFlag
             code={CURRENCY_COUNTRY[receiveCurrency] ?? ""}

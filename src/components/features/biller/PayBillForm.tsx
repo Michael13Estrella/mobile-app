@@ -41,6 +41,9 @@ import { isReceiveCurrency } from "../../../utils/remittance/receiveCurrencies";
 import { BillerSelect } from "./BillerSelect";
 import { ROUTES } from "../../../constants/routes";
 import { BillerReadOnlyDetails } from "./BillerReadOnlyDetails";
+import { RATE_SOURCE, useExchangeRates } from "../../../hooks/useExchangeRates";
+import { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
+import { RemittanceBreakdown } from "../remittance/RemittanceBreakdown";
 
 // A stable empty list while loading (a new [] each render would redo the
 // drawer's sorting every time)
@@ -120,6 +123,11 @@ export function PayBillForm({ initialBeneficiaryGuid }: PayBillFormProps) {
   const { items: sourceFunds } = useReferenceData("sourceFund");
 
   const { charges } = useCharges();
+  // Real-time rates: this is an actual payment
+  const { rates } = useExchangeRates(RATE_SOURCE.LIVE);
+
+  // Scrolls the breakdown into view when it appears
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   // The picked biller's currency is what it receives (it sets the minimum)
   const billerCurrency = selectedBiller?.currency;
@@ -137,6 +145,7 @@ export function PayBillForm({ initialBeneficiaryGuid }: PayBillFormProps) {
   return (
     <AppScreen
       gradient
+      scrollRef={scrollRef}
       header={
         <AppHeader
           title={t("payBill.headerTitle")}
@@ -188,6 +197,17 @@ export function PayBillForm({ initialBeneficiaryGuid }: PayBillFormProps) {
 
         {/* Amount (JPY), with the available balance under it */}
         <RemittanceAmountField control={control} />
+
+        {/* The breakdown, once the amount is valid and a biller is picked */}
+        <RemittanceBreakdown
+          control={control}
+          receiveCurrency={receiveCurrency}
+          rates={rates}
+          charges={charges}
+          receivesLabel={t("payBill.summary.billerReceives")}
+          // It's the end of the form: show all if it once it's laid out
+          onShown={() => scrollRef.current?.scrollToEnd({ animated: true })}
+        />
       </FieldsContainer>
     </AppScreen>
   );

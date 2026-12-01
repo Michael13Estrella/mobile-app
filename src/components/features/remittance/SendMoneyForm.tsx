@@ -52,22 +52,16 @@ import {
 import { FieldLimits } from "../../../constants/fieldLimits";
 import { AppDivider } from "../../common/AppDivider";
 import { WALLET_CURRENCY } from "../../../constants/currency";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useCharges } from "../../../hooks/useCharges";
 import { RATE_SOURCE, useExchangeRates } from "../../../hooks/useExchangeRates";
-import { getRemittanceQuote } from "../../../utils/remittance/quote";
-import { parseAmountInput } from "../../../utils/remittance/amountInput";
-import { AppText } from "../../common/AppText";
-import { RemittanceSummaryCard } from "./RemittanceSummaryCard";
 import { getPayoutCurrency } from "../../../utils/beneficiary/payout";
 import { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
-import { StyleSheet, View } from "react-native";
-import { Spacing } from "../../../constants/spacing";
 import { findPairRate } from "../../../utils/remittance/exchangeRate";
 import { AppSelectWithOthers } from "../../form/AppSelectWithOthers";
 import { useRemittanceAmountRules } from "../../../hooks/useRemittanceAmountRules";
 import { RemittanceAmountField } from "./RemittanceAmountField";
 import { isReceiveCurrency } from "../../../utils/remittance/receiveCurrencies";
+import { RemittanceBreakdown } from "./RemittanceBreakdown";
 
 // Stable empty lists while loading (a new [] each render would redo the
 // drawer's sorting every time)
@@ -106,7 +100,6 @@ export function SendMoneyForm({
     [beneficiaryLists],
   );
 
-  const { colors } = useAppTheme();
   const { charges } = useCharges();
   // Real-time rates: this is an actual transfer
   const { rates } = useExchangeRates(RATE_SOURCE.LIVE);
@@ -216,20 +209,6 @@ export function SendMoneyForm({
     if (getValues("amount")) void trigger("amount");
   }, [amountRules, getValues, trigger]);
 
-  // The typed amount and its error, for the breakdown (the field is
-  // RemittanceAmountField's)
-  const amount = useWatch({ control, name: "amount" });
-  const amountError = errors.amount;
-
-  const quote = receiveCurrency
-    ? getRemittanceQuote(
-        parseAmountInput(amount),
-        receiveCurrency,
-        rates,
-        charges,
-      )
-    : null;
-
   const errorFields = getErrorFieldLabels(errors, {
     beneficiaryGuid: t("sendMoneyFields.beneficiary.label"),
     payoutId: t("sendMoneyFields.payout.label"),
@@ -323,30 +302,16 @@ export function SendMoneyForm({
         <RemittanceAmountField control={control} />
 
         {/* The breakdown, once the amount is valid and a payout is picked */}
-        {quote && receiveCurrency && !amountError && (
-          <View
-            style={styles.summary}
-            // It's the end of the form: show all of it once it's laid out
-            onLayout={() => scrollRef.current?.scrollToEnd({ animated: true })}
-          >
-            <RemittanceSummaryCard
-              quote={quote}
-              receiveCurrency={receiveCurrency}
-              rates={rates}
-            />
-            <AppText typographyType="body4" color={colors.textTertiary}>
-              {t("sendMoney.summary.disclaimer")}
-            </AppText>
-          </View>
-        )}
+        <RemittanceBreakdown
+          control={control}
+          receiveCurrency={receiveCurrency}
+          rates={rates}
+          charges={charges}
+          receivesLabel={t("sendMoney.summary.beneficiaryReceives")}
+          // It's the end of the form: show all of it once it's laid out
+          onShown={() => scrollRef.current?.scrollToEnd({ animated: true })}
+        />
       </FieldsContainer>
     </AppScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  // The card and its disclaimer, spaced like the form's fields
-  summary: {
-    gap: Spacing.s5,
-  },
-});
