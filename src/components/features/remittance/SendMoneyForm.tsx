@@ -51,11 +51,7 @@ import {
 } from "../../../constants/remittance";
 import { FieldLimits } from "../../../constants/fieldLimits";
 import { AppDivider } from "../../common/AppDivider";
-import {
-  RECEIVE_CURRENCIES,
-  ReceiveCurrency,
-  WALLET_CURRENCY,
-} from "../../../constants/currency";
+import { WALLET_CURRENCY } from "../../../constants/currency";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useCharges } from "../../../hooks/useCharges";
 import { RATE_SOURCE, useExchangeRates } from "../../../hooks/useExchangeRates";
@@ -71,16 +67,13 @@ import { findPairRate } from "../../../utils/remittance/exchangeRate";
 import { AppSelectWithOthers } from "../../form/AppSelectWithOthers";
 import { useRemittanceAmountRules } from "../../../hooks/useRemittanceAmountRules";
 import { RemittanceAmountField } from "./RemittanceAmountField";
+import { isReceiveCurrency } from "../../../utils/remittance/receiveCurrencies";
 
 // Stable empty lists while loading (a new [] each render would redo the
 // drawer's sorting every time)
 const NO_BENEFICIARIES: readonly BeneficiarySummary[] = [];
 const NO_RECENT_BENEFICIARIES: readonly RecentBeneficiary[] = [];
 const NO_PAYOUTS: readonly BeneficiaryPayout[] = [];
-
-// Whether a currency is one Send Money can send to (has a minimum)
-const isReceiveCurrency = (currency: string): currency is ReceiveCurrency =>
-  (RECEIVE_CURRENCIES as readonly string[]).includes(currency);
 
 type SendMoneyProps = Readonly<{
   // Preselects this beneficiary (opened from a beneficiary's screen)

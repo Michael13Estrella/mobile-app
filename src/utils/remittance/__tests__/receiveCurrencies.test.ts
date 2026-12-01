@@ -10,7 +10,7 @@
  ********************************************************************************************/
 
 import { RECEIVE_CURRENCIES } from "../../../constants/currency";
-import { getReceiveCurrencies } from "../receiveCurrencies";
+import { getReceiveCurrencies, isReceiveCurrency } from "../receiveCurrencies";
 
 describe("getReceiveCurrencies", () => {
   it("offers every currency when the remitter has both accounts", () => {
@@ -47,5 +47,18 @@ describe("getReceiveCurrencies", () => {
         hasUsdAccount: true,
       }),
     ).toEqual(["PHP", "USD"]);
+  });
+});
+
+describe("isReceiveCurrency", () => {
+  it("accepts every receive currency", () => {
+    RECEIVE_CURRENCIES.forEach((currency) => {
+      expect(isReceiveCurrency(currency)).toBe(true);
+    });
+  });
+
+  it("rejects any other code", () => {
+    expect(isReceiveCurrency("EUR")).toBe(false);
+    expect(isReceiveCurrency("")).toBe(false);
   });
 });

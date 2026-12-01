@@ -32,3 +32,16 @@ export function getReceiveCurrencies({
 
   return RECEIVE_CURRENCIES.filter((code) => isOffered[code]);
 }
+
+/**
+ * Whether a currency is one a remittance can be received in (it has a
+ * minimum amount), e.g. a payout's or a biller's currency.
+ *
+ * @param currency - A currency code from the server
+ * @returns true for a ReceiveCurrency, which narrows the type
+ * @example isReceiveCurrency(biller.currency) ? biller.currency : null;
+ */
+export const isReceiveCurrency = (
+  currency: string,
+): currency is ReceiveCurrency =>
+  (RECEIVE_CURRENCIES as readonly string[]).includes(currency);
