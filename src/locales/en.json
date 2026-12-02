@@ -766,6 +766,10 @@
     },
     "summary": {
       "billerReceives": "Biller receives"
+    },
+    "review": {
+      "amount": "Amount",
+      "rateChanged": "The exchange rate changed to {{rate}}. We've recalculated the amount the biller receives."
     }
   },
 

@@ -16,9 +16,14 @@ import { EnrolledBiller, ExchangeRate } from "../../types";
 import { PayBillSubmission } from "../../schemas/biller/payBillForm";
 import { needsCompanyDetails } from "../../utils/remittance/quote";
 import { logout } from "./authSlice";
+import {
+  SendMoneyConfirmation,
+  SendMoneyConfirmationInput,
+} from "./sendMoneySlice";
+import { randomNonce } from "../../utils/security/crypto";
 
 // The Pay Bills flow between its screens (form -> Additional Details ->
-// Review). Memory only (never persisted): it holds personal data
+// Review -> OTP). Memory only (never persisted): it holds personal data
 interface PayBillState {
   // The form, kept from its "Next"; null before
   form: SendMoneyFormValues | null;
@@ -29,6 +34,8 @@ interface PayBillState {
   // Additional Details, kept from its "Next"; null before, or when the
   // amount doesn't need them
   companyDetails: CompanyDetailsFormValues | null;
+  // Review's Confirm; null before, or after anything above changed
+  confirmation: SendMoneyConfirmation | null;
 }
 
 const initialState: PayBillState = {
@@ -36,6 +43,7 @@ const initialState: PayBillState = {
   biller: null,
   quotedRate: null,
   companyDetails: null,
+  confirmation: null,
 };
 
 const payBillSlice = createSlice({
@@ -46,6 +54,8 @@ const payBillSlice = createSlice({
       state.form = action.payload.form;
       state.biller = action.payload.biller;
       state.quotedRate = action.payload.quotedRate;
+      // A changed form must be confirmed again in Review
+      state.confirmation = null;
       // Kept for a payment that still needs them (the user came back and
       // changed something else); dropped once the amount is under the limit,
       // so they're never sent without being asked for
@@ -59,6 +69,17 @@ const payBillSlice = createSlice({
       action: PayloadAction<CompanyDetailsFormValues>,
     ) => {
       state.companyDetails = action.payload;
+      state.confirmation = null;
+    },
+
+    // The correlationId is made here (prepare), so every Confirm gets a new one
+    setPayBillConfirmation: {
+      reducer: (state, action: PayloadAction<SendMoneyConfirmation>) => {
+        state.confirmation = action.payload;
+      },
+      prepare: (confirmation: SendMoneyConfirmationInput) => ({
+        payload: { ...confirmation, correlationId: randomNonce() },
+      }),
     },
 
     // After paying, or when the user leaves the flow
@@ -70,6 +91,10 @@ const payBillSlice = createSlice({
   },
 });
 
-export const { setPayBillForm, setPayBillCompanyDetails, clearPayBill } =
-  payBillSlice.actions;
+export const {
+  setPayBillForm,
+  setPayBillCompanyDetails,
+  setPayBillConfirmation,
+  clearPayBill,
+} = payBillSlice.actions;
 export default payBillSlice.reducer;
