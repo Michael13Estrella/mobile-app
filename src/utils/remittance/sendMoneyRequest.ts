@@ -22,13 +22,14 @@ import {
 import { CompanyDetailsFormValues } from "../../schemas/remittance/companyDetailsSchema";
 import { SendMoneyFormValues } from "../../schemas/remittance/sendMoneySchema";
 import { SendMoneyConfirmation } from "../../store/slices/sendMoneySlice";
-import { BeneficiaryPayout, SendMoneyRequest } from "../../types";
-import { getPayoutCurrency } from "../beneficiary/payout";
+import { SendMoneyRequest } from "../../types";
 import { parseAmountInput } from "./amountInput";
 
 export type SendMoneyRequestInput = Readonly<{
   form: SendMoneyFormValues;
-  payout: BeneficiaryPayout;
+  // What the beneficiary or biller receives in (the payout's currency, or
+  // the biller's)
+  destCurrency: string;
   // Only for remittances that needed them
   companyDetails: CompanyDetailsFormValues | null;
   // What Review showed when the remitter confirmed
@@ -46,11 +47,11 @@ export type SendMoneyRequestInput = Readonly<{
  *
  * @param input - The draft, the confirmation and the verification
  * @returns The request body
- * @example buildSendMoneyRequest({ form, payout, companyDetails: null, confirmation, challenge, subject: email });
+ * @example buildSendMoneyRequest({ form, destCurrency: "PHP", companyDetails: null, confirmation, challenge, subject: email });
  */
 export const buildSendMoneyRequest = ({
   form,
-  payout,
+  destCurrency,
   companyDetails,
   confirmation,
   challenge,
@@ -69,7 +70,7 @@ export const buildSendMoneyRequest = ({
     remittanceCharge: quote.charge,
     liftingFee: quote.liftingFee ?? NO_LIFTING_FEE,
     totalPayment: quote.totalPayment,
-    destCurrency: getPayoutCurrency(payout),
+    destCurrency,
     destAmount: quote.receiveAmount,
     // As the API send it: JPY -> PHP 0.xxxx, USD -> JPY xxx.xx
     rate: rate?.rate ?? NO_RATE,

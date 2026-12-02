@@ -19,6 +19,7 @@ import { sendMoneyService } from "../../../../src/services/remittance/sendMoneyS
 import { buildSendMoneyRequest } from "../../../../src/utils/remittance/sendMoneyRequest";
 import { markSendMoneySent } from "../../../../src/store/slices/sendMoneySlice";
 import { ROUTES } from "../../../../src/constants/routes";
+import { getPayoutCurrency } from "../../../../src/utils/beneficiary/payout";
 
 // Send Money's "Verification": after Review's Confirm, the email OTP that
 // allows the send
@@ -41,7 +42,7 @@ export default function SendMoneyVerifyScreen() {
     const result = await sendMoneyService.sendMoney(
       buildSendMoneyRequest({
         form,
-        payout,
+        destCurrency: getPayoutCurrency(payout),
         companyDetails,
         confirmation,
         challenge,

@@ -13,8 +13,7 @@ import {
   buildSendMoneyRequest,
   SendMoneyRequestInput,
 } from "../sendMoneyRequest";
-import { PAYOUT_TYPE } from "../../../constants/payout";
-import { BeneficiaryPayout, ExchangeRate } from "../../../types";
+import { ExchangeRate } from "../../../types";
 
 const PHP_RATE = {
   fromCurrency: "JPY",
@@ -27,20 +26,6 @@ const USD_RATE = {
   rate: 154.65,
 } as ExchangeRate;
 
-const payout = (
-  overrides: Partial<BeneficiaryPayout> = {},
-): BeneficiaryPayout => ({
-  payoutId: 7,
-  beneficiaryGuid: "bene-1",
-  payoutType: PAYOUT_TYPE.METROBANK_ACCOUNT,
-  accountName: "MAX DELA CRUZ",
-  accountNo: "1234567890123",
-  currency: "PHP",
-  bankCode: "MBTC",
-  bankName: "METROBANK",
-  ...overrides,
-});
-
 // JPY 50,000 to a PHP account, without "Others" or company details
 const INPUT: SendMoneyRequestInput = {
   form: {
@@ -52,7 +37,7 @@ const INPUT: SendMoneyRequestInput = {
     purposeOthers: "",
     amount: "50000",
   },
-  payout: payout(),
+  destCurrency: "PHP",
   companyDetails: null,
   confirmation: {
     quote: {
@@ -98,7 +83,7 @@ describe("buildSendMoneyRequest", () => {
   it("sends the USD rate as the API has it (JPY per USD)", () => {
     const request = buildSendMoneyRequest({
       ...INPUT,
-      payout: payout({ currency: "USD" }),
+      destCurrency: "USD",
       confirmation: { ...INPUT.confirmation, rate: USD_RATE },
     });
     expect(request.destCurrency).toBe("USD");
@@ -108,7 +93,7 @@ describe("buildSendMoneyRequest", () => {
   it("sends no rate and the lifting fee for JPY -> JPY", () => {
     const request = buildSendMoneyRequest({
       ...INPUT,
-      payout: payout({ currency: "JPY" }),
+      destCurrency: "JPY",
       confirmation: {
         ...INPUT.confirmation,
         quote: {
@@ -123,14 +108,6 @@ describe("buildSendMoneyRequest", () => {
     expect(request.rate).toBe(0);
     expect(request.liftingFee).toBe(1_000);
     expect(request.destinationCountry).toBe("PH");
-  });
-
-  it("sends a cash pick-up in PHP", () => {
-    const request = buildSendMoneyRequest({
-      ...INPUT,
-      payout: payout({ payoutType: PAYOUT_TYPE.CASH_PICKUP, currency: "" }),
-    });
-    expect(request.destCurrency).toBe("PHP");
   });
 
   it("sends the company details when they were asked for", () => {
