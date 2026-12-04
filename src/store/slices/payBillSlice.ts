@@ -36,6 +36,8 @@ interface PayBillState {
   companyDetails: CompanyDetailsFormValues | null;
   // Review's Confirm; null before, or after anything above changed
   confirmation: SendMoneyConfirmation | null;
+  // When the payment succeeded (ISO); null before.
+  sentAt: string | null;
 }
 
 const initialState: PayBillState = {
@@ -44,6 +46,7 @@ const initialState: PayBillState = {
   quotedRate: null,
   companyDetails: null,
   confirmation: null,
+  sentAt: null,
 };
 
 const payBillSlice = createSlice({
@@ -82,6 +85,14 @@ const payBillSlice = createSlice({
       }),
     },
 
+    // The time is taken here (prepare): reducers must stay pure
+    markPayBillSent: {
+      reducer: (state, action: PayloadAction<string>) => {
+        state.sentAt = action.payload;
+      },
+      prepare: () => ({ payload: new Date().toISOString() }),
+    },
+
     // After paying, or when the user leaves the flow
     clearPayBill: () => initialState,
   },
@@ -95,6 +106,7 @@ export const {
   setPayBillForm,
   setPayBillCompanyDetails,
   setPayBillConfirmation,
+  markPayBillSent,
   clearPayBill,
 } = payBillSlice.actions;
 export default payBillSlice.reducer;

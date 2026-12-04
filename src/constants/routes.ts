@@ -114,6 +114,7 @@ export const ROUTES = {
   PAY_BILL_COMPANY_DETAILS: "/(protected)/(pay-bills)/pay-bill/company-details",
   PAY_BILL_REVIEW: "/(protected)/(pay-bills)/pay-bill/review",
   PAY_BILL_VERIFY: "/(protected)/(pay-bills)/pay-bill/verify",
+  PAY_BILL_FOR_PROCESSING: "/(protected)/(pay-bills)/pay-bill/for-processing",
 
   // Settings | The More tab
   PROFILE_SETTINGS: "/(protected)/(settings)/profile-settings",
