@@ -120,7 +120,9 @@ export const useAuth = () => {
     status: "otp" | "failed";
     txId?: string;
   }> => {
-    if (!request || isLoading) return { status: "failed" };
+    // PKCE: the verifier is made with the request; without it
+    // the code can't be exchanged
+    if (!request?.codeVerifier || isLoading) return { status: "failed" };
 
     // Set when the OTP screen opens: it removes the overlay itself on mount.
     let opensOtp = false;
@@ -144,7 +146,7 @@ export const useAuth = () => {
 
       const body: AuthExchangeRequest = {
         code: result.params.code,
-        codeVerifier: request?.codeVerifier ?? "",
+        codeVerifier: request.codeVerifier,
         redirectUri,
         lang: locale,
       };
