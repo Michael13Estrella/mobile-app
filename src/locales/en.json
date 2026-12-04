@@ -770,6 +770,12 @@
     "review": {
       "amount": "Amount",
       "rateChanged": "The exchange rate changed to {{rate}}. We've recalculated the amount the biller receives."
+    },
+    "forProcessing": {
+      "title": "Payment for processing",
+      "message": "We're processing your bill payment. We'll notify you by push notification and email once it's done.",
+      "status": "Status",
+      "statusValue": "For processing"
     }
   },
 
