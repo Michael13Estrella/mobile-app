@@ -826,6 +826,9 @@
       "biometrics": "Enable biometrics",
       "contact": "Contact",
       "about": "About the App"
+    },
+    "biometrics": {
+      "notEnabled": "Biometrics weren't turned on. Please try again."
     }
   },
 

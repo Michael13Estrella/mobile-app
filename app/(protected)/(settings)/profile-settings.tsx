@@ -22,18 +22,18 @@ import {
   getRemitterInitials,
 } from "../../../src/utils/remitter/remitter";
 import { AppButton } from "../../../src/components/common/AppButton";
-import { useState } from "react";
 import { SettingsSection } from "../../../src/components/features/settings/SettingsSection";
 import { SettingsRow } from "../../../src/components/features/settings/SettingsRow";
 import { AppSwitch } from "../../../src/components/common/AppSwitch";
+import { useBiometricSetting } from "../../../src/hooks/useBiometricSetting";
 
 // Profile & Settings: from the More tab
 export default function ProfileSettingsScreen() {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const profile = useAppSelector((s) => s.remitter.profile);
-  // TODO: looks only for now; to be linked to biometric login
-  const [isBiometricsEnabled, setIsBiometricsEnabled] = useState(false);
+  const { isAvailable, isEnabled, isBusy, setBiometrics } =
+    useBiometricSetting();
 
   return (
     <AppScreen
@@ -90,17 +90,21 @@ export default function ProfileSettingsScreen() {
           icon="passcodeLine"
           title={t("profileSettings.rows.passcode")}
         />
-        <SettingsRow
-          icon="fingerprint03Line"
-          title={t("profileSettings.rows.biometrics")}
-          right={
-            <AppSwitch
-              value={isBiometricsEnabled}
-              onValueChange={() => setIsBiometricsEnabled((value) => !value)}
-              accessibilityLabel={t("profileSettings.rows.biometrics")}
-            />
-          }
-        />
+        {/* Hidden on a device without biometrics */}
+        {isAvailable && (
+          <SettingsRow
+            icon="fingerprint03Line"
+            title={t("profileSettings.rows.biometrics")}
+            right={
+              <AppSwitch
+                value={isEnabled}
+                onValueChange={setBiometrics}
+                disabled={isBusy}
+                accessibilityLabel={t("profileSettings.rows.biometrics")}
+              />
+            }
+          />
+        )}
       </SettingsSection>
 
       {/* Help & Support */}
