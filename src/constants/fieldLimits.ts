@@ -29,4 +29,8 @@ export const FieldLimits = {
   sourceFundOthers: 30,
   purposeOthers: 30,
   companyAddress: 40,
+
+  // Add Biller
+  billerSubscriberNo: 40,
+  billerDocRefNo: 40,
 };

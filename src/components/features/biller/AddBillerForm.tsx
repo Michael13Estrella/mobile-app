@@ -43,6 +43,7 @@ import {
 } from "../../../constants/biller";
 import { AppInput } from "../../form/AppInput";
 import { AppPhoneInput } from "../../form/AppPhoneInput";
+import { FieldLimits } from "../../../constants/fieldLimits";
 
 // The fields that depend on the biller: a new biller starts them over
 const BILLER_DETAIL_FIELDS = [
@@ -182,6 +183,7 @@ export function AddBillerForm({
               name="subscriberNo"
               label={subscriberNoLabel}
               placeholder={t("billerFields.subscriberNo.placeholder")}
+              maxLength={FieldLimits.billerSubscriberNo}
             />
           ))}
 
@@ -192,6 +194,7 @@ export function AddBillerForm({
             label={t("billerFields.docRefNo.label")}
             placeholder={t("billerFields.docRefNo.placeholder")}
             autoCapitalize="characters"
+            maxLength={FieldLimits.billerDocRefNo}
           />
         )}
 
